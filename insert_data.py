@@ -33,8 +33,24 @@ else:
 DEFAULT_START = "2020-01-01"
 today_str = datetime.today().strftime('%Y-%m-%d')
 
+# 確保資料表存在否則創建表
+create_table_sql = text("""
+CREATE TABLE IF NOT EXISTS stock_prices (
+    date TIMESTAMP NOT NULL,
+    ticker VARCHAR(20) NOT NULL,
+    "Open" DOUBLE PRECISION,
+    "High" DOUBLE PRECISION,
+    "Low" DOUBLE PRECISION,
+    "Close" DOUBLE PRECISION,
+    "Volume" BIGINT,
+    PRIMARY KEY (ticker, date)
+);
+""")
+with engine.begin() as conn:
+    conn.execute(create_table_sql)
+
 # 3. 智能比對：先去資料庫看「最舊的缺件起點」是哪一天
-earliest_start_needed = DEFAULT_START
+earliest_start_needed = today_str
 need_update_tickers = []
 
 for tk in tickers:
