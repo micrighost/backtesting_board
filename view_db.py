@@ -14,10 +14,10 @@ st.write("---")
 load_dotenv()
 raw_url = os.getenv("DB_URL", "").strip()
 
+# 檢查開頭
 if raw_url.startswith("postgresql://"):
     raw_url = raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
-if ".render.com" in raw_url and ":5432" not in raw_url:
-    raw_url = raw_url.replace("://", "://", 1)
+
 
 if not raw_url:
     st.error("❌ 找不到 DB_URL，請確認 .env 檔案是否存在且設定正確。")

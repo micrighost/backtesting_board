@@ -9,16 +9,16 @@ from datetime import datetime, timedelta
 load_dotenv()
 raw_url = os.getenv("DB_URL", "").strip()
 
+# 檢查開頭
 if raw_url.startswith("postgresql://"):
     raw_url = raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
-if ".render.com" in raw_url and ":5432" not in raw_url:
-    raw_url = raw_url.replace("://", "://", 1)
+
 
 if not raw_url:
     raise ValueError("找不到 DB_URL，請確認 .env 檔案是否存在且設定正確。")
 
 print("正在連接資料庫...")
-engine = create_engine(raw_url, connect_args={"connect_timeout": 5})
+engine = create_engine(raw_url, connect_args={"connect_timeout": 5}, pool_pre_ping=True)
 
 # 2. 定義要追蹤的股票清單與起點
 # 從環境變數讀取 TICKERS，若找不到則使用預設清單
@@ -88,7 +88,7 @@ try:
         print("ℹ️ 線上無新交易資料，程序結束。")
         exit()
 
-    # 5. 在記憶體裡拆包並寫入資料庫
+    # 5. 拆包並寫入資料庫
     for tk in need_update_tickers:
         # 如果只有單檔股票，yfinance 格式會不同，做相容性提取
         if len(need_update_tickers) == 1:
