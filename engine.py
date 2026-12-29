@@ -53,7 +53,7 @@ def calculate_indicators_and_signals(df_orig, params, conds_switches):
     if conds_switches['rsi']: cols_to_check.append('RSI')
     if conds_switches['macd']: cols_to_check.extend(['MACD_Line', 'MACD_Signal', 'MACD_Hist'])
 
-    # 指標準備期 (NaN) 的日子強制歸零（這屬於標準的資料準備邏輯，非物理隔離）
+    # 指標準備期 (NaN) 的日子進出信號強制歸零（這屬於標準的資料準備邏輯，非物理隔離）
     df.loc[df[cols_to_check].isna().any(axis=1), 'Signal'] = 0
     
     return df.dropna(subset=cols_to_check).copy()
