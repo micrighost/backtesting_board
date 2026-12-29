@@ -7,6 +7,7 @@ from engine import calculate_indicators_and_signals, run_backtest
 from data_loader import db_fetch_stock_data
 
 st.set_page_config(layout="wide", page_title="策略競技場", page_icon="📊")
+# 初始化系統設定
 setup_system()
 st.title("📊 全自訂多股策略競技場 (打臉自己或是證明自己)")
 
