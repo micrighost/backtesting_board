@@ -125,6 +125,8 @@ def render_data_inspection_station():
         for cond, src, tgt in [('golden', 'MA_Short', '短均線'), ('golden', 'MA_Long', '長均線'), ('volume', 'Vol_Ratio', '量能倍數'), ('rsi', 'RSI', 'RSI'), ('macd', 'MACD_Hist', 'MACD柱狀體')]:
             if conds_switches[cond] and src in df_dt.columns:
                 disp[tgt] = df_dt[src].round(4 if "MACD" in tgt else 2)
+        if 'Signal' in df_dt.columns:
+            disp['進場訊號'] = df_dt['Signal']
         st.dataframe(disp, width='stretch')
 
 if st.session_state.has_run: render_data_inspection_station()
