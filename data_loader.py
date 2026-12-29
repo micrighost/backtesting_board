@@ -17,8 +17,7 @@ def get_engine():
     try:
         if db_url.startswith("postgresql://"):
             db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
-        if ".render.com" in db_url and ":5432" not in db_url:
-            db_url = db_url.replace("://", "://", 1)
+
         _engine = create_engine(db_url, connect_args={"connect_timeout": 5})
         return _engine
     except Exception as e:
@@ -33,18 +32,23 @@ def clean_dataframe_format(df, ticker_name_log=""):
         df.columns = df.columns.get_level_values(0)
         
     df = df.reset_index()
-    
-    rename_map = {'Date': 'date', 'OPEN': 'Open', 'HIGH': 'High', 'LOW': 'Low', 'CLOSE': 'Close', 'VOLUME': 'Volume'}
+
+    # 統一名稱與格式：小寫、去空格、標準化欄位名稱
+    df.columns = [str(c).strip().lower() for c in df.columns]
+    rename_map = {'open': 'Open', 'high': 'High', 'low': 'Low', 'close': 'Close', 'volume': 'Volume'}
     df.rename(columns={k: v for k, v in rename_map.items() if k in df.columns}, inplace=True)
-    
+
+    # 確保日期欄位存在且為 datetime 格式，並設為索引
     if 'date' in df.columns:
         df['date'] = pd.to_datetime(df['date'])
         df.set_index('date', inplace=True)
-        
+
+    # 統一數據類型：Open, High, Low, Close 為 float，Volume 為 int
     for col in ['Open', 'High', 'Low', 'Close', 'Volume']:
         if col in df.columns:
             if isinstance(df[col], pd.DataFrame):
-                series_vals = df[col].iloc[:, 0].values
+                print(f"[嚴重警告] {ticker_name_log} 出現重複的 {col} 欄位，資料源異常，中止處理！")
+                return pd.DataFrame()  # 返回空 DataFrame 表示異常
             else:
                 series_vals = df[col].values
             
